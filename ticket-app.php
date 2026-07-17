@@ -131,10 +131,18 @@
 </svg>
  เลือกศิลปิน / LINEUP คอนเสิร์ต
                 </h3>
-                
+
+                <div class="relative mb-1">
+                    <span class="absolute left-3 top-1/2 -translate-y-1/2 text-neon-pink pointer-events-none">
+                        <svg class="w-3.5 h-3.5" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                    </span>
+                    <input type="search" id="desktop-band-search" oninput="filterBands(this.value)" placeholder="ค้นหาวง หรือ แนวเพลง…" class="w-full bg-black/40 border border-neon-pink/25 focus:border-neon-pink outline-none rounded-xl pl-9 pr-3 py-2 text-[11px] font-bold text-white placeholder-zinc-500">
+                </div>
+
                 <div class="space-y-2.5" id="desktop-band-selector">
                     <!-- Band elements will be injected via JS -->
                 </div>
+                <p id="desktop-band-empty" class="hidden text-[10px] text-zinc-500 text-center py-4">ไม่พบศิลปินที่ตรงกับคำค้นหา</p>
             </div>
 
             <div class="mt-4 p-3 bg-white/5 border border-neon-blue/25 rounded-2xl">
@@ -380,9 +388,16 @@
 </svg>
 </span>
                         </div>
+                        <div class="relative">
+                            <span class="absolute left-3 top-1/2 -translate-y-1/2 text-neon-pink pointer-events-none">
+                                <svg class="w-3.5 h-3.5" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                            </span>
+                            <input type="search" id="mobile-band-search" oninput="filterBands(this.value)" placeholder="ค้นหาวง หรือ แนวเพลง…" class="w-full bg-black/40 border border-neon-pink/25 focus:border-neon-pink outline-none rounded-xl pl-9 pr-3 py-2 text-[11px] font-bold text-white placeholder-zinc-500">
+                        </div>
                         <div class="flex gap-3 overflow-x-auto pb-2 phone-display snap-x" id="mobile-band-carousel">
                             <!-- Mobile Band carousel injected here -->
                         </div>
+                        <p id="mobile-band-empty" class="hidden text-[10px] text-zinc-500 text-center py-3">ไม่พบศิลปินที่ตรงกับคำค้นหา</p>
                     </div>
 
                     <!-- Main Dynamic Banner representing the chosen artist -->
@@ -1715,6 +1730,37 @@
                 `;
                 mobileContainer.appendChild(mobileCard);
             });
+        }
+
+        /* Real-time band/genre search filter (desktop + mobile stay in sync) */
+        function filterBands(query) {
+            const q = (query || '').trim().toLowerCase();
+
+            // Keep both search boxes in sync
+            const dSearch = document.getElementById('desktop-band-search');
+            const mSearch = document.getElementById('mobile-band-search');
+            if (dSearch && dSearch.value !== query) dSearch.value = query;
+            if (mSearch && mSearch.value !== query) mSearch.value = query;
+
+            let matchCount = 0;
+            premiumBands.forEach((band, index) => {
+                const haystack = `${band.name} ${band.genre}`.toLowerCase();
+                const isMatch = q === '' || haystack.includes(q);
+                if (isMatch) matchCount++;
+
+                const dCard = document.getElementById(`desktop-band-card-${index}`);
+                const mCard = document.getElementById(`mobile-band-card-${index}`);
+                if (dCard) dCard.classList.toggle('hidden', !isMatch);
+                if (mCard) mCard.classList.toggle('hidden', !isMatch);
+            });
+
+            // Toggle "no results" messages
+            const dEmpty = document.getElementById('desktop-band-empty');
+            const mEmpty = document.getElementById('mobile-band-empty');
+            if (dEmpty) dEmpty.classList.toggle('hidden', matchCount !== 0);
+            if (mEmpty) mEmpty.classList.toggle('hidden', matchCount !== 0);
+
+            addLog(`Search filter: "${q}" → ${matchCount} match(es).`);
         }
 
         function selectBand(index) {

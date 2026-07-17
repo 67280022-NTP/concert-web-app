@@ -1,21 +1,25 @@
-<?php
-// Lineup data now lives server-side. In production this would come from a
-// database (e.g. `SELECT * FROM lineup ORDER BY sort_order`); for this build
-// it's a static PHP array so the grid below can be rendered on the server.
-$bands = [
-    ['name' => "Siam Indie Carnival",       'genre' => 'Indie Pop & Rock',           'tag' => 'แนะนำสุดฮิต',     'color' => 'pink'],
-    ['name' => "Neon Symphonica",           'genre' => 'Synthwave Orchestral',       'tag' => 'สัมผัสระทารดา',   'color' => 'blue'],
-    ['name' => "L'Amour Electro Opera",     'genre' => 'Techno Opera',               'tag' => 'ตั๋วรอบ VIP แพง', 'color' => 'purple'],
-    ['name' => "Acid Jazz Collective",      'genre' => 'Contemporary Acid Jazz',     'tag' => 'ใกล้ล้นแล้ว',     'color' => 'yellow'],
-    ['name' => "The Aurora Dreams",         'genre' => 'Neo-Ambient Pop',            'tag' => 'จองด่วนแนะนำ',    'color' => 'blue'],
-    ['name' => "Vibrant Strings Quartet",   'genre' => 'Classic-Crossover EDM',      'tag' => 'เร็ว ๆ นี้',       'color' => 'pink'],
-];
+<?php 
+ini_set('display_errors', 1);
+error_reporting(E_ALL);
+require 'db.php';
+
+$result = $conn->query("SELECT * FROM artists");
+
+if (!$result) {
+    die($conn->error);
+}
+
+$bands = [];
+
+while ($row = $result->fetch_assoc()) {
+    $bands[] = $row;
+}
 
 $colorMap = [
-    'pink'   => ['border-neon-pink',   'text-neon-pink',   'bg-neon-pink/10'],
-    'blue'   => ['border-neon-blue',   'text-neon-blue',   'bg-neon-blue/10'],
+    'pink'   => ['border-neon-pink', 'text-neon-pink', 'bg-neon-pink/10'],
+    'blue'   => ['border-neon-blue', 'text-neon-blue', 'bg-neon-blue/10'],
     'yellow' => ['border-neon-yellow', 'text-neon-yellow', 'bg-neon-yellow/10'],
-    'purple' => ['border-neon-purple', 'text-white',       'bg-white/10'],
+    'purple' => ['border-neon-purple', 'text-white', 'bg-white/10'],
 ];
 ?>
 <!DOCTYPE html>
@@ -146,7 +150,7 @@ $colorMap = [
   <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5" id="lineup-grid">
 <?php foreach ($bands as $b):
     $cc = $colorMap[$b['color']] ?? $colorMap['pink']; ?>
-    <div class="glass rounded-2xl p-5 border-t-4 <?= $cc[0] ?> hover:-translate-y-1 transition">
+    <a href="artist-profile.php?id=<?= (int) $b['id'] ?>" class="block glass rounded-2xl p-5 border-t-4 <?= $cc[0] ?> hover:-translate-y-1 transition">
       <div class="flex items-center justify-between mb-4">
         <div class="w-10 h-10 rounded-xl <?= $cc[2] ?> flex items-center justify-center <?= $cc[1] ?>">
           <svg class="w-5 h-5" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
@@ -155,7 +159,7 @@ $colorMap = [
       </div>
       <p class="font-bold text-sm"><?= htmlspecialchars($b['name']) ?></p>
       <p class="text-[11px] text-zinc-500 mt-0.5"><?= htmlspecialchars($b['genre']) ?></p>
-    </div>
+    </a>
 <?php endforeach; ?>
   </div>
 </section>
